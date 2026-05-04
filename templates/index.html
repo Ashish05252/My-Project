@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="AI-powered Fake News Detector — paste any news article to instantly check if it's real or fake using advanced machine learning." />
+  <title>TruthLens — AI Fake News Detector</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔍</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+
+  <!-- ======================== NAVBAR ======================== -->
+  <nav class="navbar" role="navigation" aria-label="Main navigation">
+    <div class="nav-inner">
+      <a href="#" class="brand" aria-label="TruthLens Home">
+        <span class="brand-icon">🔍</span>
+        <span class="brand-name">TruthLens</span>
+        <span class="brand-badge">AI</span>
+      </a>
+      <div class="nav-actions">
+        <button id="themeToggle" class="btn-icon" aria-label="Toggle dark/light mode" title="Toggle theme">
+          <span class="theme-icon">🌙</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ======================== HERO ======================== -->
+  <header class="hero" role="banner">
+    <div class="hero-bg">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+    </div>
+    <div class="container">
+      <div class="hero-content">
+        <div class="hero-tag">
+          <span class="pulse-dot"></span>
+          Powered by Machine Learning
+        </div>
+        <h1 class="hero-title">
+          Detect <span class="gradient-text">Fake News</span><br/>Instantly
+        </h1>
+        <p class="hero-subtitle">
+          Paste any news article and our AI will analyse it in seconds,
+          giving you a confidence-backed verdict on whether it's real or fabricated.
+        </p>
+        <div class="hero-stats">
+          <div class="stat">
+            <span class="stat-value">TF-IDF</span>
+            <span class="stat-label">Vectorizer</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat">
+            <span class="stat-value">LogReg</span>
+            <span class="stat-label">Classifier</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat">
+            <span class="stat-value">NLP</span>
+            <span class="stat-label">Preprocessing</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================== MAIN ======================== -->
+  <main class="main-content" role="main">
+    <div class="container">
+
+      <!-- INPUT CARD -->
+      <section class="card glass-card input-card" aria-labelledby="inputHeading">
+        <div class="card-header">
+          <h2 id="inputHeading" class="card-title">
+            <span class="icon">📰</span> Paste Your Article
+          </h2>
+          <div class="header-actions">
+            <button id="sampleBtn" class="btn btn-ghost btn-sm" aria-label="Load a sample news article">
+              <span>✨</span> Sample Text
+            </button>
+            <button id="clearBtn" class="btn btn-ghost btn-sm" aria-label="Clear the input field">
+              <span>🗑️</span> Clear
+            </button>
+          </div>
+        </div>
+
+        <div class="textarea-wrapper">
+          <textarea
+            id="newsInput"
+            class="news-textarea"
+            placeholder="Paste a news article here to verify its authenticity…&#10;&#10;Tip: For best results, include the full article body (at least a paragraph)."
+            rows="10"
+            maxlength="20000"
+            aria-label="News article input"
+            aria-describedby="charCount"
+          ></textarea>
+          <div class="textarea-footer">
+            <span id="charCount" class="char-count" aria-live="polite">0 / 20,000 chars</span>
+            <span id="wordCount" class="word-count" aria-live="polite">0 words</span>
+          </div>
+        </div>
+
+        <div id="inputError" class="input-error" role="alert" aria-live="assertive" hidden></div>
+
+        <button id="checkBtn" class="btn btn-primary btn-check" aria-label="Check if this news is real or fake">
+          <span class="btn-icon-left">🔍</span>
+          <span class="btn-text">Check News</span>
+          <span class="btn-spinner" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="spin-svg">
+              <circle cx="12" cy="12" r="10" stroke-opacity="0.25"/>
+              <path d="M12 2a10 10 0 0 1 10 10" stroke-linecap="round"/>
+            </svg>
+          </span>
+        </button>
+      </section>
+
+      <!-- RESULT CARD -->
+      <section id="resultSection" class="card glass-card result-card" hidden aria-live="polite" aria-label="Analysis result">
+        <div class="result-header">
+          <div id="resultBadge" class="result-badge"></div>
+          <div class="result-meta">
+            <span id="resultWords" class="result-meta-item"></span>
+            <span id="resultTime" class="result-meta-item"></span>
+          </div>
+        </div>
+
+        <div class="result-body">
+          <div id="resultIcon" class="result-icon"></div>
+          <div class="result-text-group">
+            <p class="result-label">Verdict</p>
+            <h3 id="resultLabel" class="result-verdict"></h3>
+            <p id="resultDesc" class="result-description"></p>
+          </div>
+        </div>
+
+        <!-- Probability bars -->
+        <div class="prob-bars">
+          <div class="prob-row">
+            <span class="prob-label real">✅ Real News</span>
+            <div class="prob-bar-track">
+              <div id="realBar" class="prob-bar real-bar" style="width:0%"></div>
+            </div>
+            <span id="realPct" class="prob-pct">0%</span>
+          </div>
+          <div class="prob-row">
+            <span class="prob-label fake">❌ Fake News</span>
+            <div class="prob-bar-track">
+              <div id="fakeBar" class="prob-bar fake-bar" style="width:0%"></div>
+            </div>
+            <span id="fakePct" class="prob-pct">0%</span>
+          </div>
+        </div>
+
+        <!-- Confidence meter -->
+        <div class="confidence-section">
+          <div class="confidence-header">
+            <span class="confidence-label">Confidence</span>
+            <span id="confidenceValue" class="confidence-value">0%</span>
+          </div>
+          <div class="confidence-track" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+            <div id="confidenceBar" class="confidence-bar" style="width:0%"></div>
+          </div>
+          <div class="confidence-scale">
+            <span>Low</span><span>Medium</span><span>High</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- HISTORY CARD -->
+      <section id="historySection" class="card glass-card history-card" hidden aria-labelledby="historyHeading">
+        <div class="card-header">
+          <h2 id="historyHeading" class="card-title">
+            <span class="icon">🕑</span> History
+          </h2>
+          <button id="clearHistoryBtn" class="btn btn-ghost btn-sm" aria-label="Clear all history">
+            Clear All
+          </button>
+        </div>
+        <ul id="historyList" class="history-list" role="list"></ul>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ======================== FOOTER ======================== -->
+  <footer class="footer" role="contentinfo">
+    <div class="container">
+      <p>
+        <strong>TruthLens</strong> uses TF-IDF + Logistic Regression trained on labelled news corpora.
+        Results are probabilistic — always verify with trusted sources.
+      </p>
+      <p class="footer-note">Built with Flask · scikit-learn · NLTK</p>
+    </div>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
